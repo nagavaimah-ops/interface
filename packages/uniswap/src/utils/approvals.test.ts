@@ -1,5 +1,27 @@
 import { MaxUint256 } from '@uniswap/sdk-core'
-import { parseERC20ApproveCalldata } from 'uniswap/src/utils/approvals'
+import { isERC20ApproveCalldata, parseERC20ApproveCalldata } from 'uniswap/src/utils/approvals'
+
+describe(isERC20ApproveCalldata, () => {
+  it('recognizes direct ERC-20 approve calldata', () => {
+    expect(
+      isERC20ApproveCalldata(
+        '0x095ea7b3000000000000000000000000000000000022d473030f116ddee9f6b43ac78ba3ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff',
+      ),
+    ).toBe(true)
+  })
+
+  it('rejects relayed outer transaction calldata', () => {
+    expect(isERC20ApproveCalldata('0x1234567800000000000000000000000000000000000000000000000000000001')).toBe(false)
+  })
+
+  it('rejects approve calldata with appended data', () => {
+    expect(
+      isERC20ApproveCalldata(
+        '0x095ea7b3000000000000000000000000000000000022d473030f116ddee9f6b43ac78ba3ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff00',
+      ),
+    ).toBe(false)
+  })
+})
 
 describe(parseERC20ApproveCalldata, () => {
   it('Returns proper address and amount for max spend', () => {

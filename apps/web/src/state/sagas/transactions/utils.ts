@@ -74,7 +74,7 @@ import {
   isFinalizedTxStatus,
   isInterfaceTransaction,
 } from 'uniswap/src/features/transactions/types/utils'
-import { parseERC20ApproveCalldata } from 'uniswap/src/utils/approvals'
+import { isERC20ApproveCalldata, parseERC20ApproveCalldata } from 'uniswap/src/utils/approvals'
 import { currencyId } from 'uniswap/src/utils/currencyId'
 import { interruptTransactionFlow } from 'uniswap/src/utils/saga'
 import { logger } from 'utilities/src/logger/logger'
@@ -383,6 +383,21 @@ export function* handleApprovalTransactionStep(params: HandleApprovalStepParams)
     ...params,
     info,
     *onModification({ hash, data }: VitalTxFields) {
+      if (
+        !isERC20ApproveCalldata(data) ||
+        !step.txRequest.to ||
+        step.txRequest.to.toLowerCase() !== step.tokenAddress.toLowerCase()
+      ) {
+        // Relayed wallets may return an outer transaction containing an approval.
+        // It is not a direct ERC-20 approve call, so its calldata cannot be decoded safely.
+        return
+      }
+
+      const submitted = parseERC20ApproveCalldata(data)
+      if (submitted.spender.toLowerCase() !== step.spender.toLowerCase()) {
+        return
+      }
+
       const { isInsufficient, approvedAmount } = checkApprovalAmount(data, step)
 
       // Update state to reflect hte actual approval amount submitted on-chain
