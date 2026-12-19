@@ -1899,14 +1899,6 @@
         "vitest": "5.0.5",
       },
     },
-    "tools/uniswap-nx": {
-      "name": "@universe/uniswap-nx",
-      "version": "0.0.1",
-      "dependencies": {
-        "@nx/devkit": "22.5.4",
-        "tslib": "2.3.0",
-      },
-    },
   },
   "trustedDependencies": [
     "@reown/appkit",
@@ -5218,7 +5210,6 @@
 
     "@universe/unilens": ["@universe/unilens@workspace:apps/unilens"],
 
-    "@universe/uniswap-nx": ["@universe/uniswap-nx@workspace:tools/uniswap-nx"],
 
     "@universe/web": ["@universe/web@workspace:apps/web"],
 
