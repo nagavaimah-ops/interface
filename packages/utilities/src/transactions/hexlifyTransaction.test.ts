@@ -23,10 +23,10 @@ describe('hexlifyTransaction', () => {
 
     expect(result).toEqual({
       ...transferTxRequest,
-      nonce: '0x01',
-      value: '0x03e8',
+      nonce: '0x1',
+      value: '0x3e8',
       gasLimit: '0x5208',
-      gasPrice: '0x04a817c800',
+      gasPrice: '0x4a817c800',
     })
   })
 
@@ -43,8 +43,8 @@ describe('hexlifyTransaction', () => {
 
     expect(result).toEqual({
       ...transferTxRequest,
-      nonce: '0x01',
-      value: '0x03e8',
+      nonce: '0x1',
+      value: '0x3e8',
       gasLimit: '0x5208',
       maxPriorityFeePerGas: '0x3b9aca00',
       maxFeePerGas: '0x77359400',
@@ -95,11 +95,27 @@ describe('hexlifyTransaction', () => {
 
     expect(result).toEqual({
       ...transferTxRequest,
-      nonce: '0x00',
-      value: '0x00',
-      gasLimit: '0x00',
-      maxPriorityFeePerGas: '0x00',
-      maxFeePerGas: '0x00',
+      nonce: '0x0',
+      value: '0x0',
+      gasLimit: '0x0',
+      maxPriorityFeePerGas: '0x0',
+      maxFeePerGas: '0x0',
+    })
+  })
+
+  it('canonicalizes leading-zero transaction quantities', () => {
+    expect(
+      hexlifyTransaction({
+        nonce: '0x01',
+        value: '0x033f55c29d710000',
+        gasLimit: '0x06270e',
+        gasPrice: '0x04',
+      }),
+    ).toEqual({
+      nonce: '0x1',
+      value: '0x33f55c29d710000',
+      gasLimit: '0x6270e',
+      gasPrice: '0x4',
     })
   })
 
@@ -114,21 +130,21 @@ describe('hexlifyTransaction', () => {
     })
 
     expect(result).toEqual({
-      nonce: '0x01',
-      value: '0x0de0b6b3a7640000',
+      nonce: '0x1',
+      value: '0xde0b6b3a7640000',
       gasLimit: '0x5208',
-      gasPrice: '0x01',
-      maxPriorityFeePerGas: '0x02',
-      maxFeePerGas: '0x03',
+      gasPrice: '0x1',
+      maxPriorityFeePerGas: '0x2',
+      maxFeePerGas: '0x3',
     })
   })
 
   it('canonicalizes either EIP-1559 fee field independently', () => {
     expect(hexlifyTransaction({ maxPriorityFeePerGas: [2] })).toEqual({
-      maxPriorityFeePerGas: '0x02',
+      maxPriorityFeePerGas: '0x2',
     })
     expect(hexlifyTransaction({ maxFeePerGas: [3] })).toEqual({
-      maxFeePerGas: '0x03',
+      maxFeePerGas: '0x3',
     })
   })
 
@@ -166,7 +182,7 @@ describe('hexlifyTransaction', () => {
     ]
 
     for (const value of representations) {
-      expect(hexlifyTransaction({ value }).value).toBe('0x00')
+      expect(hexlifyTransaction({ value }).value).toBe('0x0')
     }
   })
 
