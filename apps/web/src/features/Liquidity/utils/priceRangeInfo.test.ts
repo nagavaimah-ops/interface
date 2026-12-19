@@ -886,6 +886,30 @@ describe('getV4PriceRangeInfo', () => {
 
       expect(result?.mockPool?.fee).toBe(DYNAMIC_FEE_AMOUNT)
     })
+
+    it('does not crash or construct a mock pool when dynamic fee has no hook', () => {
+      const state: PriceRangeState = {
+        priceInverted: false,
+        fullRange: true,
+        initialPrice: '3000',
+      }
+
+      expect(() =>
+        getV4PriceRangeInfo({
+          state,
+          positionState: { ...positionState, hook: undefined },
+          derivedPositionInfo,
+        }),
+      ).not.toThrow()
+
+      expect(
+        getV4PriceRangeInfo({
+          state,
+          positionState: { ...positionState, hook: undefined },
+          derivedPositionInfo,
+        })?.mockPool,
+      ).toBeUndefined()
+    })
   })
 
   describe('migration with migratingPosition tick alignment', () => {
