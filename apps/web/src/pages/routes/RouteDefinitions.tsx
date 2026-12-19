@@ -83,6 +83,19 @@ function getPoolAreaElement(tab: 'pools' | 'hooks', children: ReactNode): JSX.El
   )
 }
 
+export function getInternalHashRedirect(hash: string): string | undefined {
+  if (!hash.startsWith('#/')) {
+    return undefined
+  }
+
+  const path = hash.slice(1)
+  if (path.includes('\\') || /^[a-z][a-z0-9+.-]*:/i.test(path) || /^\/{2}/.test(path)) {
+    return undefined
+  }
+
+  return path
+}
+
 export function useRouterConfig(): RouterConfig {
   const browserRouterEnabled = isBrowserRouterEnabled()
   const { hash } = useLocation()
@@ -101,7 +114,8 @@ export const routes: RouteDefinition[] = [
     getTitle: () => StaticTitlesAndDescriptions.UniswapTitle,
     getDescription: () => StaticTitlesAndDescriptions.SwapDescription,
     getElement: (args) => {
-      return args.browserRouterEnabled && args.hash ? <Navigate to={args.hash.replace('#', '')} replace /> : <Landing />
+      const redirect = args.hash ? getInternalHashRedirect(args.hash) : undefined
+      return args.browserRouterEnabled && redirect ? <Navigate to={redirect} replace /> : <Landing />
     },
   }),
   // Must precede /explore: findRouteByPath is first-match and /explore's :tab/:chainName nested path also matches this URL.
