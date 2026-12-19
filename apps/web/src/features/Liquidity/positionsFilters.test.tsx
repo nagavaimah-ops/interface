@@ -24,6 +24,12 @@ function renderStatus({
 // The menu items render alongside the trigger, so a single-value label like "Closed" also matches its
 // checkbox; those cases assert the filter name is gone and the value appears twice.
 describe('StatusFilterDropdown trigger', () => {
+  it('renders the trigger label as a single line', () => {
+    const status = renderStatus({})
+    const label = status.getByText('Status')
+    expect(label.className).toContain('whitespace-nowrap')
+  })
+
   it('reads "Status" at the default selection', () => {
     expect(renderStatus({}).getByText('Status')).toBeInTheDocument()
   })
@@ -63,6 +69,11 @@ describe('the open filter panel', () => {
 describe('ProtocolFilterDropdown trigger', () => {
   const renderProtocol = (selectedVersions: ProtocolVersion[]) =>
     render(<ProtocolFilterDropdown selectedVersions={selectedVersions} onToggleVersion={vi.fn()} />)
+
+  it('renders the trigger label as a single line', () => {
+    const protocol = renderProtocol([ProtocolVersion.V2, ProtocolVersion.V3, ProtocolVersion.V4])
+    expect(protocol.getByText('Protocol').className).toContain('whitespace-nowrap')
+  })
 
   it('reads "Protocol" when every version is selected', () => {
     expect(

@@ -50,7 +50,7 @@ export const POSITION_FILTER_BUTTON_STYLE = {
 // active filter reads without opening the menu.
 function FilterTriggerLabel({ filter, selection }: { filter: string; selection?: string }): JSX.Element {
   return (
-    <Text variant="buttonLabel3" numberOfLines={1}>
+    <Text variant="buttonLabel3" numberOfLines={1} whiteSpace="nowrap">
       {selection ?? filter}
     </Text>
   )
