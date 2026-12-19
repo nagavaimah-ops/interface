@@ -1,12 +1,34 @@
 import { Ether, Token } from '@uniswap/sdk-core'
 import { UniverseChainId } from '@universe/chains'
 import { NATIVE_CHAIN_ID } from '~/constants/tokens'
-import { buildCreatePoolHrefFromCurrencies, CREATE_POOL_PATH } from '~/utils/params/poolLinkParams'
+import {
+  buildCreatePoolHrefFromCurrencies,
+  buildPoolSearchParams,
+  CREATE_POOL_PATH,
+} from '~/utils/params/poolLinkParams'
 
 const USDC_MAINNET = new Token(UniverseChainId.Mainnet, '0xA0b86991c6218b36c1d19D4a2e9Eb0cE3606eB48', 6, 'USDC')
 const WETH_MAINNET = new Token(UniverseChainId.Mainnet, '0xC02aaA39b223FE8D0A0e5C4F27eAD9083C756Cc2', 18, 'WETH')
 const USDC_BASE = new Token(UniverseChainId.Base, '0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913', 6, 'USDC')
 const ETH_BASE = Ether.onChain(UniverseChainId.Base)
+
+describe('buildPoolSearchParams', () => {
+  it('serializes a valid pool fee and tick spacing', () => {
+    const params = buildPoolSearchParams({
+      fee: { feeAmount: 1000, tickSpacing: 10, isDynamic: true },
+    })
+    expect(params.get('fee')).toBe(
+      JSON.stringify({ feeAmount: 1000, tickSpacing: 10, isDynamic: true }),
+    )
+  })
+
+  it('does not serialize an invalid zero tick spacing', () => {
+    const params = buildPoolSearchParams({
+      fee: { feeAmount: 1000, tickSpacing: 0, isDynamic: true },
+    })
+    expect(params.has('fee')).toBe(false)
+  })
+})
 
 describe('buildCreatePoolHrefFromCurrencies', () => {
   it('carries both tokens and the chain they resolved on', () => {

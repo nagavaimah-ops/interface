@@ -42,8 +42,8 @@ export function getChainFilterFromSearchParams(searchParams: URLSearchParams): {
   chainId?: UniverseChainId
 } {
   const chainNameParam = searchParams.get(CHAIN_SEARCH_PARAM)
-  const chainUrlParam = chainNameParam && isChainUrlParam(chainNameParam) ? chainNameParam : undefined
-  const chainId = chainUrlParam ? getChainIdFromChainUrlParam(chainUrlParam) : undefined
+  const chainId = chainNameParam && isChainUrlParam(chainNameParam) ? getChainIdFromChainUrlParam(chainNameParam) : undefined
+  const chainUrlParam = chainId === undefined ? undefined : getChainUrlParam(chainId)
   return { chainUrlParam, chainId }
 }
 

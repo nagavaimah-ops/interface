@@ -12,6 +12,7 @@ import { logger } from 'utilities/src/logger/logger'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import {
   getSortedCurrenciesForProtocol,
+  resolvePoolLookupTickSpacing,
   useDerivedPositionInfo,
 } from '~/features/Liquidity/Create/hooks/useDerivedPositionInfo'
 import {
@@ -583,6 +584,22 @@ describe('useDerivedPositionInfo identity stability', () => {
     expect(asWrapped.currencies.display.TOKEN0).toBe(ETH_MAINNET.wrapped)
     expect(asWrapped.currencies.sdk).toBe(asNative.currencies.sdk)
     expect(asWrapped.pool).toBe(asNative.pool)
+  })
+})
+
+describe('resolvePoolLookupTickSpacing', () => {
+  it('uses an explicitly supplied tick spacing', () => {
+    expect(resolvePoolLookupTickSpacing({ feeAmount: FeeAmount.MEDIUM, tickSpacing: 60, isDynamic: false })).toBe(60)
+  })
+
+  it('backfills the canonical spacing when the fee-only state omits it', () => {
+    expect(
+      resolvePoolLookupTickSpacing({ feeAmount: FeeAmount.MEDIUM, tickSpacing: undefined, isDynamic: false } as PositionState['fee']),
+    ).toBe(TICK_SPACINGS[FeeAmount.MEDIUM])
+  })
+
+  it('returns undefined when there is no fee', () => {
+    expect(resolvePoolLookupTickSpacing(undefined)).toBeUndefined()
   })
 })
 

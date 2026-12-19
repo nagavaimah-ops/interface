@@ -11,18 +11,30 @@ export function searchParamToBackendName(interfaceName: string | null): string |
     return undefined
   }
 
+  const chainId = getChainIdFromChainUrlParam(interfaceName)
+  if (chainId !== undefined) {
+    return getChainUrlParam(chainId)
+  }
+
   const chain = Object.values(UNIVERSE_CHAIN_INFO).find((item) => item.interfaceName === interfaceName)
   return chain ? chain.urlParam : undefined
 }
 
 export function isChainUrlParam(str: string): boolean {
-  return !!str && Object.values(UNIVERSE_CHAIN_INFO).some((chain) => chain.urlParam === str)
+  return !!str && getChainIdFromChainUrlParam(str) !== undefined
 }
 
 export function getChainIdFromChainUrlParam(chainUrlParam?: string): UniverseChainId | undefined {
-  return chainUrlParam !== undefined
-    ? Object.values(UNIVERSE_CHAIN_INFO).find((chain) => chainUrlParam === chain.urlParam)?.id
-    : undefined
+  if (chainUrlParam === undefined) {
+    return undefined
+  }
+
+  if (/^\d+$/.test(chainUrlParam)) {
+    const numericChainId = Number(chainUrlParam)
+    return Object.values(UNIVERSE_CHAIN_INFO).find((chain) => chain.id === numericChainId)?.id
+  }
+
+  return Object.values(UNIVERSE_CHAIN_INFO).find((chain) => chainUrlParam === chain.urlParam)?.id
 }
 
 export function getChainUrlParam(chainId: UniverseChainId) {
@@ -44,6 +56,11 @@ export function getParsedChainId(
   const chain = key === CurrencyField.INPUT ? parsedQs?.chain : parsedQs?.outputChain
   if (!chain || typeof chain !== 'string') {
     return undefined
+  }
+
+  const chainId = getChainIdFromChainUrlParam(chain)
+  if (chainId !== undefined) {
+    return chainId
   }
 
   const chainInfo = Object.values(UNIVERSE_CHAIN_INFO).find((i) => i.interfaceName === chain)
