@@ -35,6 +35,7 @@ const RecipientWrapper = ({
   ...props
 }: TouchableAreaCompatProps & { isDisabled?: boolean; isFocused?: boolean }): JSX.Element => (
   <TouchableArea
+    role="presentation"
     backgroundColor={isFocused ? '$surface1' : '$surface2'}
     borderRadius="$rounded16"
     padding={SEND_RECIPIENT_INPUT_PADDING}
@@ -349,6 +350,7 @@ export function SendRecipientForm({ disabled }: { disabled?: boolean }) {
               </Text>
               <SendRecipientInput
                 ref={inputNode}
+                accessibilityLabel={capitalize(t('common.to'))}
                 autoComplete="off"
                 autoCorrect={false}
                 autoCapitalize="none"
@@ -389,7 +391,10 @@ export function SendRecipientForm({ disabled }: { disabled?: boolean }) {
                   )}
                 </Flex>
               </TouchableArea>
-              <TouchableArea onPress={clearValidatedRecipient}>
+              <TouchableArea
+                accessibilityLabel={t('common.clear')}
+                onPress={clearValidatedRecipient}
+              >
                 <X size="$icon.20" color="$neutral3" />
               </TouchableArea>
             </Flex>

@@ -121,6 +121,7 @@ describe('SendRecipientForm', () => {
       </MultichainContext.Provider>,
     )
     expect(screen.getByPlaceholderText('Wallet address or ENS name')).toBeVisible()
+    expect(screen.getByLabelText('To')).toBeVisible()
     expect(container.firstChild).toMatchSnapshot()
   })
 
@@ -150,6 +151,7 @@ describe('SendRecipientForm', () => {
     )
     expect(screen.getByText('hayden.eth')).toBeVisible()
     expect(screen.getByText(shortenAddress({ address: '0x9984b4b4E408e8D618A879e5315BD30952c89103' }))).toBeVisible()
+    expect(screen.getByRole('button', { name: 'Clear' })).toBeVisible()
     expect(container.firstChild).toMatchSnapshot()
   })
 
