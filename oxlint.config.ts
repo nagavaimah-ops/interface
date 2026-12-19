@@ -76,8 +76,6 @@ export const rootIgnorePatterns = [
   'packages/wallet/babel*.js',
   // ── packages/api ──
   'packages/api/codegen.ts',
-  // ── tools/uniswap-nx ──
-  'tools/uniswap-nx/src/generators/**',
 ]
 
 // ── Shared no-restricted-imports definitions ──────────────────────────

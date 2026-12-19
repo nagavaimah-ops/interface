@@ -321,9 +321,6 @@
     "packages/websocket": {
       "ignoreDependencies": ["partysocket"]
     },
-    "tools/uniswap-nx": {
-      "ignoreDependencies": ["@nx/devkit", "tslib"]
-    },
     "packages/tailwind": {
       "ignoreDependencies": ["@tailwindcss/node", "@tailwindcss/oxide"]
     },

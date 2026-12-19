@@ -38,9 +38,6 @@
       "path": "./config/vitest-presets"
     },
     {
-      "path": "./tools/uniswap-nx"
-    },
-    {
       "path": "./packages/gating"
     },
     {
