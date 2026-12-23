@@ -2,10 +2,13 @@ import { MaxUint256 } from '@uniswap/sdk-core'
 import { isERC20ApproveCalldata, parseERC20ApproveCalldata } from 'uniswap/src/utils/approvals'
 
 describe(isERC20ApproveCalldata, () => {
-  it('recognizes direct ERC-20 approve calldata', () => {
+  it('rejects non-hex calldata', () => {
+    const data = '0x095ea7b3' + '0'.repeat(64) + 'z'.repeat(64)
+    expect(isERC20ApproveCalldata(data)).toBe(false)
+  })
+   it('recognizes direct ERC-20 approve calldata', () => {
     expect(
-      isERC20ApproveCalldata(
-        '0x095ea7b3000000000000000000000000000000000022d473030f116ddee9f6b43ac78ba3ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff',
+      isERC20ApproveCalldata(       '0x095ea7b3000000000000000000000000000000000022d473030f116ddee9f6b43ac78ba3ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff',
       ),
     ).toBe(true)
   })

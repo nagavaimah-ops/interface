@@ -11,7 +11,7 @@ export function isERC20ApproveCalldata(data: string): boolean {
   return (
     typeof data === 'string' &&
     data.toLowerCase().startsWith(ERC20_APPROVE_SELECTOR) &&
-    data.length === 138
+    /^0x[0-9a-f]{136}$/i.test(data)
   )
 }
 
