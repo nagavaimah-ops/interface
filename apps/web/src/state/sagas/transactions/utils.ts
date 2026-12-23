@@ -395,7 +395,7 @@ export function* handleApprovalTransactionStep(params: HandleApprovalStepParams)
 
       const submitted = parseERC20ApproveCalldata(data)
       if (submitted.spender.toLowerCase() !== step.spender.toLowerCase()) {
-        return
+        throw new ApprovalEditedInWalletError({ step })
       }
 
       const { isInsufficient, approvedAmount } = checkApprovalAmount(data, step)
