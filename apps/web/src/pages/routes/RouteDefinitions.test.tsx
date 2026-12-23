@@ -4,7 +4,7 @@ import React from 'react'
 import { Link } from 'react-router'
 // oxlint-disable-next-line universe-custom/import-boundary -- route-wiring test renders the app shell on purpose
 import { Body } from '~/app/layout/Body'
-import { useRouterConfig } from '~/pages/routes/RouteDefinitions'
+import { getInternalHashRedirect, useRouterConfig } from '~/pages/routes/RouteDefinitions'
 import { render, renderHook, screen } from '~/test-utils/render'
 
 const { loadHooksPage, mountHooksPage, loadPoolsPage, mountPoolsPage, loadHookDetails, mountHookDetails } = vi.hoisted(
@@ -78,6 +78,19 @@ vi.mock('~/pages/NotFound', () => ({
 }))
 
 const useFeatureFlagMock = vi.mocked(useFeatureFlag)
+
+describe('getInternalHashRedirect', () => {
+  it('allows legacy internal hash routes', () => {
+    expect(getInternalHashRedirect('#/swap')).toBe('/swap')
+    expect(getInternalHashRedirect('#/explore/pools/base')).toBe('/explore/pools/base')
+  })
+
+  it('rejects external-looking and malformed fragments', () => {
+    expect(getInternalHashRedirect('#//example.org')).toBeUndefined()
+    expect(getInternalHashRedirect('#https://example.org')).toBeUndefined()
+    expect(getInternalHashRedirect('#/\\example.org')).toBeUndefined()
+  })
+})
 
 describe('Hooks Explore routing', () => {
   beforeEach(() => {
