@@ -74,7 +74,7 @@ import {
   isFinalizedTxStatus,
   isInterfaceTransaction,
 } from 'uniswap/src/features/transactions/types/utils'
-import { parseERC20ApproveCalldata } from 'uniswap/src/utils/approvals'
+import { getApprovalModificationAction, parseERC20ApproveCalldata } from 'uniswap/src/utils/approvals'
 import { currencyId } from 'uniswap/src/utils/currencyId'
 import { interruptTransactionFlow } from 'uniswap/src/utils/saga'
 import { logger } from 'utilities/src/logger/logger'
@@ -291,9 +291,9 @@ function* checkForModification({
     return
   }
 
-  const { data, nonce } = transformTransaction(transaction)
-  if (step.txRequest.data !== data) {
-    yield* call(onModification, { hash, data, nonce })
+  const { data, nonce, to } = transformTransaction(transaction)
+  if (step.txRequest.data !== data || step.txRequest.to.toLowerCase() !== to?.toLowerCase()) {
+    yield* call(onModification, { hash, data, nonce, to })
   }
 }
 
@@ -367,7 +367,7 @@ function* pollForTransaction(hash: HexString, chainId: number) {
 }
 
 function transformTransaction(transaction: Transaction): VitalTxFields {
-  return { hash: transaction.hash, data: transaction.input, nonce: transaction.nonce }
+  return { hash: transaction.hash, data: transaction.input, nonce: transaction.nonce, to: transaction.to }
 }
 
 export function* handlePermitTransactionStep(params: HandleOnChainPermit2TransactionStep) {
@@ -382,7 +382,28 @@ export function* handleApprovalTransactionStep(params: HandleApprovalStepParams)
   return yield* call(handleOnChainStep, {
     ...params,
     info,
-    *onModification({ hash, data }: VitalTxFields) {
+    *onModification({ hash, data, to }: VitalTxFields) {
+      const modificationAction = getApprovalModificationAction({
+        data,
+        requestedData: step.txRequest.data?.toString(),
+        tokenAddress: step.tokenAddress,
+        transactionTo: to,
+      })
+      if (modificationAction === 'ignore-relayed') {
+        // Relayed wallets may return an outer transaction containing an approval.
+        // It is not a direct ERC-20 approve call, so its calldata cannot be decoded safely.
+        return
+      }
+
+      if (modificationAction === 'abort') {
+        throw new ApprovalEditedInWalletError({ step })
+      }
+
+      const submitted = parseERC20ApproveCalldata(data)
+      if (submitted.spender.toLowerCase() !== step.spender.toLowerCase()) {
+        throw new ApprovalEditedInWalletError({ step })
+      }
+
       const { isInsufficient, approvedAmount } = checkApprovalAmount(data, step)
 
       // Update state to reflect hte actual approval amount submitted on-chain

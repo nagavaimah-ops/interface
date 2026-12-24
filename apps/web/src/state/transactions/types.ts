@@ -22,7 +22,7 @@ export type ConfirmedTransactionDetails = InterfaceTransactionDetails & {
 
 export type TransactionDetails = PendingTransactionDetails | ConfirmedTransactionDetails
 
-export type VitalTxFields = Pick<TransactionResponse, 'hash' | 'nonce' | 'data'>
+export type VitalTxFields = Pick<TransactionResponse, 'hash' | 'nonce' | 'data' | 'to'>
 
 export type LpIncentivesClaimTransactionStep = TransactionStep & {
   type: TransactionStepType.CollectLpIncentiveRewardsTransactionStep
