@@ -64,12 +64,16 @@ export function useUnmountingAnimation({
             // This check is needed because the animationend event will fire for all animations on the
             // element or its children.
             if (x.target === animating) {
-              removeChild.call(parent, child)
+              if (parent.contains(child)) {
+                removeChild.call(parent, child)
+              }
             }
           })
         } else {
           // If no element is animating, we remove the child immediately
-          removeChild.call(parent, child)
+          if (parent.contains(child)) {
+            removeChild.call(parent, child)
+          }
         }
         // We've handled the removal, so we return the child
         return child
