@@ -20,7 +20,8 @@ function formatAsHexString(input?: BigNumberish | null): string | undefined {
   if (value.isNegative()) {
     throw new Error('Transaction numeric fields must be unsigned')
   }
-  return value.toHexString()
+  const digits = value.toHexString().slice(2).replace(/^0+(?=[0-9a-f])/i, '')
+  return `0x${digits || '0'}`
 }
 
 function formatDataAsHexString(input: TransactionRequest['data'] | null): string | undefined {
