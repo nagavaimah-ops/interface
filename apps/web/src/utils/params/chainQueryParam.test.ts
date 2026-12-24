@@ -19,6 +19,14 @@ describe('getChainFilterFromSearchParams', () => {
     })
   })
 
+  it('resolves a numeric chain ID to the canonical chain slug', () => {
+    const params = new URLSearchParams(`${CHAIN_SEARCH_PARAM}=8453`)
+    expect(getChainFilterFromSearchParams(params)).toEqual({
+      chainUrlParam: 'base',
+      chainId: UniverseChainId.Base,
+    })
+  })
+
   it('returns empty when param missing', () => {
     expect(getChainFilterFromSearchParams(new URLSearchParams())).toEqual({})
   })
@@ -60,6 +68,11 @@ describe('getTDPChainSearchParam', () => {
 
   it('returns parsed chain when a valid chain slug is present', () => {
     const params = new URLSearchParams(`${CHAIN_SEARCH_PARAM}=base`)
+    expect(getTDPChainSearchParam(params)).toEqual({ type: 'chain', chainId: UniverseChainId.Base })
+  })
+
+  it('returns parsed chain when a numeric chain ID is present', () => {
+    const params = new URLSearchParams(`${CHAIN_SEARCH_PARAM}=8453`)
     expect(getTDPChainSearchParam(params)).toEqual({ type: 'chain', chainId: UniverseChainId.Base })
   })
 

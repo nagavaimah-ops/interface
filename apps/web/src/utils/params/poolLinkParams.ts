@@ -22,7 +22,11 @@ export function buildPoolSearchParams(meta: {
   if (meta.chain) {
     params.set('chain', meta.chain)
   }
-  if (meta.fee) {
+  if (
+    meta.fee &&
+    Number.isInteger(meta.fee.tickSpacing) &&
+    meta.fee.tickSpacing > 0
+  ) {
     params.set('fee', JSON.stringify(meta.fee))
   }
   if (meta.hookAddress) {

@@ -3,6 +3,7 @@ import { ProtocolVersion } from '@uniswap/client-data-api/dist/data/v1/poolTypes
 import { PoolInfoRequest } from '@uniswap/client-liquidity/dist/uniswap/liquidity/v1/api_pb'
 import { PoolParameters } from '@uniswap/client-liquidity/dist/uniswap/liquidity/v1/types_pb'
 import { Currency } from '@uniswap/sdk-core'
+import { FeeAmount, TICK_SPACINGS } from '@uniswap/v3-sdk'
 import { useEffect, useMemo } from 'react'
 import { PollingInterval } from 'uniswap/src/constants/misc'
 import { liquidityQueries } from 'uniswap/src/data/apiClients/liquidityService/liquidityQueries'
@@ -38,6 +39,16 @@ function getSortedCurrencies(a: Maybe<Currency>, b: Maybe<Currency>): { [field i
   }
 
   return a.sortsBefore(b) ? { TOKEN0: a, TOKEN1: b } : { TOKEN0: b, TOKEN1: a }
+}
+
+export function resolvePoolLookupTickSpacing(fee: PositionState['fee']): number | undefined {
+  if (fee?.tickSpacing !== undefined) {
+    return fee.tickSpacing
+  }
+  if (fee?.feeAmount === undefined) {
+    return undefined
+  }
+  return TICK_SPACINGS[fee.feeAmount as FeeAmount]
 }
 
 /**
@@ -131,7 +142,7 @@ export function useDerivedPositionInfo(
           tokenAddressB: lookupAddress1,
           fee: isDynamicFeeTier(state.fee) ? DYNAMIC_FEE_DATA.feeAmount : state.fee?.feeAmount,
           hookAddress: state.hook,
-          tickSpacing: state.fee?.tickSpacing,
+          tickSpacing: resolvePoolLookupTickSpacing(state.fee),
         }),
       }),
       enabled: validCurrencyInput && protocol !== undefined && isFeeValid && !isChainUnsupported,
