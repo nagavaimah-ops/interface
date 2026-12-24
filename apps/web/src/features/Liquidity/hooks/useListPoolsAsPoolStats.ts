@@ -55,9 +55,29 @@ function selectPoolStats(data: InfiniteData<PlainMessage<ListPoolsResponse>>): {
   // Persisted pages can predate the current response shape, so a missing `pools` reads as empty.
   // oxlint-disable-next-line typescript/no-unnecessary-condition -- rehydrated cache isn't type-checked
   const pages = data.pages.map((page) => page.pools ?? [])
+  const seenPoolKeys = new Set<string>()
+  const pools: PoolStat[] = []
+
+  for (const page of pages) {
+    for (const rankedPool of page) {
+      const pool = toPoolStat(rankedPool)
+      if (!pool) {
+        continue
+      }
+
+      const poolKey = `${pool.chainId}:${pool.id}`
+      if (seenPoolKeys.has(poolKey)) {
+        continue
+      }
+
+      seenPoolKeys.add(poolKey)
+      pools.push(pool)
+    }
+  }
+
   return {
-    pools: pages.flatMap((pools) => pools.flatMap((rankedPool) => toPoolStat(rankedPool) ?? [])),
-    rawPoolCount: pages.reduce((count, pools) => count + pools.length, 0),
+    pools,
+    rawPoolCount: pages.reduce((count, page) => count + page.length, 0),
   }
 }
 

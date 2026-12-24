@@ -193,10 +193,9 @@ export function useAllFeeTierPoolData({
             totalLiquidityUsd: totalLiquidityUsdTruncated,
             percentage,
             // Not String(pool.tvl): that switches to exponential notation below 1e-6 or at/above 1e21,
-            // unlike the plain-decimal wire string this replaced. maximumFractionDigits: 100 (the
-            // ECMA-402 ceiling) keeps every representable digit down to ~1e-100, well past any real
-            // dust TVL.
-            tvl: pool.tvl.toLocaleString('en-US', { useGrouping: false, maximumFractionDigits: 100 }),
+            // unlike the plain-decimal wire string this replaced. Limit to 20 fractional digits so
+            // this stays compatible with older Android engines that reject larger Intl ranges.
+            tvl: pool.tvl.toLocaleString('en-US', { useGrouping: false, maximumFractionDigits: 20 }),
             created: true,
             boostedApr: pool.rewardApr,
             rewards: pool.rewards,

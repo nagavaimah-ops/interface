@@ -245,7 +245,16 @@ export function D3LiquidityMinMaxInput() {
         showIncrementButtons={!isFullRange}
         value={getDisplayValue(RangeSelectionInput.MIN)}
         handlePriceRangeInput={handlePriceRangeInput}
-        onBlur={() => onBlur(RangeSelectionInput.MIN, minPrice?.toString() ?? '')}
+        onBlur={() =>
+          onBlur(
+            RangeSelectionInput.MIN,
+            inputMode === RangeAmountInputPriceMode.PRICE &&
+              displayUserTypedValue[RangeSelectionInput.MIN] &&
+              typedValue[RangeSelectionInput.MIN] !== ''
+              ? typedValue[RangeSelectionInput.MIN]
+              : minPrice?.toString() ?? '',
+          )
+        }
         typedValue={typedValue[RangeSelectionInput.MIN]}
         displayUserTypedValue={displayUserTypedValue[RangeSelectionInput.MIN]}
         handleInputModeToggle={toggleInputMode}
@@ -261,7 +270,16 @@ export function D3LiquidityMinMaxInput() {
         showIncrementButtons={!isFullRange}
         value={getDisplayValue(RangeSelectionInput.MAX)}
         handlePriceRangeInput={handlePriceRangeInput}
-        onBlur={() => onBlur(RangeSelectionInput.MAX, maxPrice?.toString() ?? '')}
+        onBlur={() =>
+          onBlur(
+            RangeSelectionInput.MAX,
+            inputMode === RangeAmountInputPriceMode.PRICE &&
+              displayUserTypedValue[RangeSelectionInput.MAX] &&
+              typedValue[RangeSelectionInput.MAX] !== ''
+              ? typedValue[RangeSelectionInput.MAX]
+              : maxPrice?.toString() ?? '',
+          )
+        }
         typedValue={typedValue[RangeSelectionInput.MAX]}
         displayUserTypedValue={displayUserTypedValue[RangeSelectionInput.MAX]}
         handleInputModeToggle={toggleInputMode}

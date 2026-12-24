@@ -85,6 +85,16 @@ describe('D3LiquidityMinMaxInput analytics', () => {
     mockContext({ fee: { tickSpacing: TICK_SPACING, feeAmount: 3000 } })
   })
 
+  it('commits an exact typed price rather than a chart-rounded value', () => {
+    renderInputs(RangeAmountInputPriceMode.PRICE)
+    const minInput = screen.getByTestId(`${TestID.RangeInput}-0`)
+
+    fireEvent.change(minInput, { target: { value: '0.00013189' } })
+
+    expect(minInput).toHaveValue('0.00013189')
+    fireEvent.blur(minInput)
+  })
+
   it('logs a stepper change for the bound whose button was pressed', () => {
     renderInputs()
 

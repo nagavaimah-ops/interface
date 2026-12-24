@@ -49,6 +49,18 @@ function rankedPool(poolId: string) {
 }
 
 describe('useListPoolsAsPoolStats', () => {
+  it('deduplicates identical pool keys across pages and within a page', () => {
+    mockPages([
+      { pools: [rankedPool('pool-1'), rankedPool('pool-1')] },
+      { pools: [rankedPool('pool-1'), rankedPool('pool-2')] },
+    ])
+
+    const { result } = renderHook(() => useListPoolsAsPoolStats({ params: {}, pageSize: 20, enabled: true }))
+
+    expect(result.current.pools?.map((pool) => pool.id)).toEqual(['pool-1', 'pool-2'])
+    expect(result.current.rawPoolCount).toBe(4)
+  })
+
   it('preserves raw pool presence when normalization drops a row', () => {
     mockResponse([{}])
 

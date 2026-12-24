@@ -12,6 +12,7 @@ import {
 import { priceToClosestTick as priceToClosestV4Tick, Pool as V4Pool } from '@uniswap/v4-sdk'
 import JSBI from 'jsbi'
 import { ZERO_ADDRESS } from 'uniswap/src/constants/misc'
+import { DYNAMIC_FEE_AMOUNT } from 'uniswap/src/constants/pools'
 import type { FeeData } from 'uniswap/src/features/positions/types'
 import { getWrappedTokenIfExists } from 'uniswap/src/utils/currency'
 import {
@@ -160,6 +161,18 @@ function createMockV4Pool({
   invalidPrice?: boolean
 }): V4Pool | undefined {
   if (!baseToken || !quoteToken || !price || invalidPrice) {
+    return undefined
+  }
+  if (!Number.isInteger(fee.tickSpacing) || fee.tickSpacing <= 0) {
+    return undefined
+  }
+  if (
+    fee.feeAmount === DYNAMIC_FEE_AMOUNT &&
+    (!hook || !/^0x[0-9a-fA-F]{40}$/.test(hook) || hook.toLowerCase() === ZERO_ADDRESS)
+  ) {
+    return undefined
+  }
+  if (!Number.isInteger(fee.feeAmount) || (fee.feeAmount >= 1_000_000 && fee.feeAmount !== DYNAMIC_FEE_AMOUNT)) {
     return undefined
   }
 
