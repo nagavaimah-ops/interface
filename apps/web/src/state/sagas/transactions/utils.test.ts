@@ -111,7 +111,12 @@ describe('handleOnChainStep', () => {
 
     mockSendUncheckedTransaction.mockResolvedValue(hash)
     // Return modified data to trigger onModification path
-    mockGetTransaction.mockResolvedValue({ hash, input: '0xmodified', nonce: 1 })
+    mockGetTransaction.mockResolvedValue({
+      hash,
+      input: '0xmodified',
+      nonce: 1,
+      to: step.txRequest.to,
+    })
   })
 
   it('does not dispatch addTransaction or call onModification when planId is set', async () => {
@@ -152,7 +157,35 @@ describe('handleOnChainStep', () => {
 
     const addTxActions = dispatched.filter((a: unknown) => (a as { type: string }).type === addTransaction.type)
     expect(addTxActions).toHaveLength(1)
-    expect(onModification).toHaveBeenCalledWith({ hash, data: '0xmodified', nonce: 1 })
+    expect(onModification).toHaveBeenCalledWith({
+      hash,
+      data: '0xmodified',
+      nonce: 1,
+      to: step.txRequest.to,
+    })
+  })
+
+  it('calls onModification when the submitted recipient changes without calldata changes', async () => {
+    mockGetTransaction.mockResolvedValue({
+      hash,
+      input: step.txRequest.data,
+      nonce: 1,
+      to: '0x0000000000000000000000000000000000000002',
+    })
+    const onModification = vi.fn()
+
+    await runSaga(
+      { dispatch: vi.fn(), getState: () => ({ transactions: {} }) },
+      handleOnChainStep,
+      createParams({ onModification }),
+    ).toPromise()
+
+    expect(onModification).toHaveBeenCalledWith({
+      hash,
+      data: step.txRequest.data,
+      nonce: 1,
+      to: '0x0000000000000000000000000000000000000002',
+    })
   })
 
   it('aborts the flow when onModification throws on the signer path', async () => {
